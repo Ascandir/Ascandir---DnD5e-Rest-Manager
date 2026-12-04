@@ -66,9 +66,17 @@ export function campView(vm) {
           <img src="${esc(s.img)}" alt=""><span class="cr-supply-name">${esc(s.name)}</span><b>${s.left}</b>
         </div>`).join("");
 
+  const sources = vm.sources ?? [];
+  const active = sources.find((x) => x.id === vm.activeSource);
+  const sourcePicker = sources.length > 1
+    ? `<label class="cr-source-pick"><span>Aus:</span>
+        <select class="cr-source-select" aria-label="Inventar wählen">${sources.map((x) => `
+          <option value="${esc(x.id)}" ${x.id === vm.activeSource ? "selected" : ""}>${esc(x.name)}</option>`).join("")}
+        </select></label>`
+    : `<p>${active ? `Aus dem Inventar von ${esc(active.name)}.` : "Keine Rationen oder Lagervorräte im Inventar."}</p>`;
   const storesText = vm.isGM
     ? `<h3>Lagerübersicht</h3><p>Spieler ziehen ihre Vorräte auf die Karten.</p>`
-    : `<h3>Deine Vorräte</h3><p>${vm.supplies.length ? "Rationen und Lagergüter im Inventar." : "Keine Rationen oder Lagervorräte im Inventar."}</p>`;
+    : `<h3>Deine Vorräte</h3>${sourcePicker}`;
 
   const footer = vm.isGM
     ? `<div class="cr-footer-hint">${allDone

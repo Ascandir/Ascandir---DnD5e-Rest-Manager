@@ -653,17 +653,23 @@ class CampRestApp extends ApplicationV2 {
       };
     });
 
-    // Eigene Vorräte (alle eigenen Akteure, auch Begleiter oder ein Gruppenlager)
-    const supplies = isGM ? [] : game.actors.filter((a) => a.isOwner)
-      .flatMap((a) => a.items.contents.filter((i) => supplyValue(i) > 0).map((i) => ({
-        uuid: i.uuid, img: chipImage(i), name: i.name, owner: a.name,
-        left: (Number(i.system.quantity) || 0) - pledgedOf(state, i.uuid) - (auto.byItem.get(i.uuid) ?? 0)
-      })));
+    // Eigene Vorräte: erst den Akteur wählen, dann nur dessen Rationen zeigen
+    const sources = isGM ? [] : game.actors.filter((a) => a.isOwner && a.items?.some((i) => supplyValue(i) > 0))
+      .map((a) => ({ id: a.id, name: a.name, img: a.img }));
+    if (!sources.some((x) => x.id === this.supplySource)) {
+      const own = game.user.character?.id;
+      this.supplySource = (sources.find((x) => x.id === own) ?? sources[0])?.id ?? null;
+    }
+    const srcActor = this.supplySource ? game.actors.get(this.supplySource) : null;
+    const supplies = (srcActor?.items.contents ?? []).filter((i) => supplyValue(i) > 0).map((i) => ({
+      uuid: i.uuid, img: chipImage(i), name: i.name, owner: srcActor.name,
+      left: (Number(i.system.quantity) || 0) - pledgedOf(state, i.uuid) - (auto.byItem.get(i.uuid) ?? 0)
+    }));
 
     const view = await loadView();
     this.viewMod = view;
     const required = members.reduce((sum, m) => sum + m.required, 0);
-    return view.campView({ isGM, required, members, supplies });
+    return view.campView({ isGM, required, members, supplies, sources, activeSource: this.supplySource });
   }
 
   _replaceHTML(result, content) {
@@ -674,6 +680,17 @@ class CampRestApp extends ApplicationV2 {
     const el = this.element;
     if (!el.querySelector(":scope > .cr-deco") && this.viewMod) el.insertAdjacentHTML("beforeend", this.viewMod.DECO_HTML);
 
+    // Mausrad scrollt die Vorrats-Zeile seitlich
+    const row = el.querySelector(".cr-supplies");
+    row?.addEventListener("wheel", (ev) => {
+      if (row.scrollWidth <= row.clientWidth || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) return;
+      ev.preventDefault();
+      row.scrollLeft += ev.deltaY;
+    }, { passive: false });
+    el.querySelector(".cr-source-select")?.addEventListener("change", (ev) => {
+      this.supplySource = ev.target.value;
+      this.render();
+    });
     el.querySelectorAll(".cr-supply[draggable='true']").forEach((s) => {
       s.addEventListener("dragstart", (ev) => {
         ev.dataTransfer.setData("text/plain", JSON.stringify({ type: "Item", uuid: s.dataset.uuid }));

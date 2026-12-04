@@ -252,11 +252,32 @@
   border-width: 12px 292px 12px 16px;
   border-image: url("../assets/ui/panel.webp?v=__VERSION__") 16 396 16 22 fill / 12px 292px 12px 16px / 0 stretch;
 }
-#camp-rest-app .cr-stores-head { display: flex; align-items: center; gap: 13px; flex: 0 0 305px; min-width: 0; }
+#camp-rest-app .cr-stores-head { display: flex; align-items: center; gap: 13px; flex: 0 0 auto; width: 250px; min-width: 0; }
 #camp-rest-app .cr-stores h3 { margin: 0; border: none; font-family: var(--cr-serif); font-weight: 700; font-size: 1.32rem; line-height: 1.15; color: #1f1309; }
 #camp-rest-app .cr-stores p { margin: 3px 0 0; font-size: 0.95rem; line-height: 1.2; color: #3b2814; }
 #camp-rest-app .cr-sketch { display: none; }   /* Skizze ist Teil des gemalten Feldes */
-#camp-rest-app .cr-supplies { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 13px; min-width: 0; }
+/* Vorräte nur in einer Zeile – bei vielen Gegenständen seitlich scrollen statt überlaufen */
+#camp-rest-app .cr-supplies {
+  position: relative; z-index: 1;
+  flex: 1 1 auto;
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 10px;
+  min-width: 0; max-height: 100%;
+  overflow-x: auto; overflow-y: hidden;
+  padding: 4px 2px;
+  scrollbar-width: thin; scrollbar-color: #8a6a3f transparent;
+}
+#camp-rest-app .cr-supplies .cr-supply { flex: 0 0 auto; }
+/* Akteur-Auswahl als Dropdown im Pergament-Stil */
+#camp-rest-app .cr-source-pick { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 0.9rem; color: #3b2814; }
+#camp-rest-app .cr-source-select {
+  flex: 1 1 auto; min-width: 0; max-width: 220px; height: 26px; padding: 0 22px 0 8px;
+  font-family: var(--cr-serif); font-weight: 700; font-size: 0.92rem; color: #1f1309;
+  background: #f1e2bf url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%235a3d1e'/%3E%3C/svg%3E") right 7px center / 9px 6px no-repeat;
+  border: 1px solid #8a6a3f; border-radius: 3px; box-shadow: inset 0 1px 2px rgba(60, 40, 15, 0.25);
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+}
+#camp-rest-app .cr-source-select:hover, #camp-rest-app .cr-source-select:focus { border-color: #8c1c14; outline: none; box-shadow: 0 0 0 1px rgba(140, 28, 20, 0.4); }
+#camp-rest-app .cr-source-select option { background: #f1e2bf; color: #1f1309; }
 #camp-rest-app .cr-supply {
   display: inline-flex;
   align-items: center;
